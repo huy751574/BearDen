@@ -580,8 +580,12 @@ const LANDMARKS: Record<string, (k: Kit) => void> = {
     centrepiece(k, P.mammothBones(k), L.x + 0.4, L.z - 0.6, 2.6);
     centrepiece(k, S.tent(k, '#c9a26e'), 4.6, -2.2, 1.1);
     k.scatter(3, 0.4, () => S.crate(k, 0.55), { minR: 3, block: 0.4 });
-    trees(k, 4, () => N.pine(k, k.env.below === 'snow'), 5);
-    rocks(k, 3);
+    // Desert canyon: red rocks instead of pines.
+    if (k.env.below === 'desert') rocks(k, 7, '#a65a35');
+    else {
+      trees(k, 4, () => N.pine(k, k.env.below === 'snow'), 5);
+      rocks(k, 3);
+    }
   },
   ship(k) {
     k.ground = '#a0764e';

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { addOutline } from '../../engine/toon';
 import type { Kit } from '../kit';
 
@@ -8,7 +9,7 @@ import type { Kit } from '../kit';
 // Seats are nodes named Seat_<n>: the player can click the prop and sit there
 // (Game.walkToSeat). If a file can't load, the old code-built prop is used.
 
-const loader = new GLTFLoader();
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const cache = new Map<string, Promise<GLTF>>();
 
 function load(name: string) {
@@ -20,6 +21,8 @@ function load(name: string) {
 export interface PropOpts {
   /** Recolour materials by name, e.g. { Fabric: '#a8463e' } for a red sofa. */
   tint?: Record<string, string>;
+  /** Materials that glow in their own colour, by name: { Glow: 1.2 } (lantern windows, embers). */
+  glow?: Record<string, number>;
   /** The code-built version, used if the model can't load. */
   fallback: () => THREE.Object3D;
   /** The player can click it and sit on its seats. */
@@ -42,7 +45,9 @@ export function propModel(k: Kit, name: string, o: PropOpts): THREE.Group {
       model.traverse((x) => void ((x as THREE.Mesh).isMesh && meshes.push(x as THREE.Mesh)));
       for (const m of meshes) {
         const src = m.material as THREE.MeshStandardMaterial;
-        m.material = k.mat(o.tint?.[src.name] ?? '#' + src.color.getHexString());
+        const color = o.tint?.[src.name] ?? '#' + src.color.getHexString();
+        const glow = o.glow?.[src.name];
+        m.material = glow === undefined ? k.mat(color) : k.mat(color, { emissive: color, glow });
         m.castShadow = m.receiveShadow = true;
         addOutline(m, 0.015);
       }

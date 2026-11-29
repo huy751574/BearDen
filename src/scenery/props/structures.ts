@@ -11,44 +11,74 @@ const STONE = '#a3a3ab';
 
 // ---------------------------------------------------------------- lights & fire
 
+/** Stone lantern (Blender model); its window glows, and lights the night. */
 export function stoneLantern(k: Kit) {
+  const g = propModel(k, 'stone_lantern', { glow: { Glow: k.night ? 1.2 : 0.4 }, fallback: () => stoneLanternShape(k) });
+  if (k.night) k.light(g, '#ffc870', 2.2, 6, [0, 1.05, 0]);
+  return g;
+}
+
+function stoneLanternShape(k: Kit) {
   const g = new THREE.Group();
   k.part(g, geo.cyl(0.28, 0.35, 0.2, 6), STONE, [0, 0.1, 0]);
   k.part(g, geo.cyl(0.1, 0.12, 0.7, 6), STONE, [0, 0.55, 0]);
   k.part(g, geo.box(0.42, 0.34, 0.42), '#ffe2a0', [0, 1.05, 0], { emissive: '#ffcf70', glow: k.night ? 1.2 : 0.4 });
   k.part(g, geo.cone(0.45, 0.35, 4), STONE, [0, 1.4, 0], { rot: [0, Math.PI / 4, 0] });
-  if (k.night) k.light(g, '#ffc870', 2.2, 6, [0, 1.05, 0]);
   return g;
 }
 
+/** Victorian street lamp (Blender model) in any iron colour. */
 export function streetLamp(k: Kit, color = '#2d2d35') {
-  const g = new THREE.Group();
-  k.part(g, geo.cyl(0.06, 0.1, 2.6, 8), color, [0, 1.3, 0]);
-  k.part(g, geo.sph(0.22, 12, 10), '#fff1c4', [0, 2.75, 0], { emissive: '#ffd98a', glow: k.night ? 1.4 : 0.3 });
-  k.part(g, geo.cone(0.3, 0.2, 8), color, [0, 3.0, 0]);
+  const g = propModel(k, 'street_lamp', {
+    tint: { Iron: color },
+    glow: { Glow: k.night ? 1.4 : 0.3 },
+    fallback: () => streetLampShape(k, color),
+  });
   if (k.night) k.light(g, '#ffd48a', 3, 8, [0, 2.75, 0], false);
   return g;
 }
 
-export function torch(k: Kit) {
+function streetLampShape(k: Kit, color: string) {
   const g = new THREE.Group();
-  k.part(g, geo.cyl(0.05, 0.07, 1.5, 6), DARK_WOOD, [0, 0.75, 0]);
-  k.part(g, geo.cyl(0.12, 0.08, 0.18, 8), '#555', [0, 1.55, 0]);
+  k.part(g, geo.cyl(0.06, 0.1, 2.6, 8), color, [0, 1.3, 0]);
+  k.part(g, geo.sph(0.22, 12, 10), '#fff1c4', [0, 2.75, 0], { emissive: '#ffd98a', glow: k.night ? 1.4 : 0.3 });
+  k.part(g, geo.cone(0.3, 0.2, 8), color, [0, 3.0, 0]);
+  return g;
+}
+
+/** Standing torch (Blender model) with a flickering flame. */
+export function torch(k: Kit) {
+  const g = propModel(k, 'torch', {
+    glow: { Ember: 1.2 },
+    fallback: () => {
+      const s = new THREE.Group();
+      k.part(s, geo.cyl(0.05, 0.07, 1.5, 6), DARK_WOOD, [0, 0.75, 0]);
+      k.part(s, geo.cyl(0.12, 0.08, 0.18, 8), '#555', [0, 1.55, 0]);
+      return s;
+    },
+  });
   const flame = k.part(g, geo.cone(0.12, 0.35, 6), '#ffb347', [0, 1.78, 0], { basic: true });
   k.light(g, '#ff9a40', 2.2, 6, [0, 1.8, 0]);
   k.animate((t) => flame.scale.set(1, 0.85 + Math.sin(t * 12 + g.id) * 0.15, 1));
   return g;
 }
 
+/** Campfire (Blender model: stones, log teepee, embers) with flickering flames. */
 export function campfire(k: Kit) {
-  const g = new THREE.Group();
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    k.part(g, geo.dodec(0.16), '#8d8d95', [Math.cos(a) * 0.55, 0.08, Math.sin(a) * 0.55], { outline: 0.01 });
-  }
-  for (let i = 0; i < 3; i++) {
-    k.part(g, geo.cyl(0.07, 0.07, 0.8, 6), '#6b4a33', [0, 0.12, 0], { rot: [0, (i * Math.PI) / 3, Math.PI / 2] });
-  }
+  const g = propModel(k, 'campfire', {
+    glow: { Ember: 1.5 },
+    fallback: () => {
+      const s = new THREE.Group();
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        k.part(s, geo.dodec(0.16), '#8d8d95', [Math.cos(a) * 0.55, 0.08, Math.sin(a) * 0.55], { outline: 0.01 });
+      }
+      for (let i = 0; i < 3; i++) {
+        k.part(s, geo.cyl(0.07, 0.07, 0.8, 6), '#6b4a33', [0, 0.12, 0], { rot: [0, (i * Math.PI) / 3, Math.PI / 2] });
+      }
+      return s;
+    },
+  });
   const flames = [0, 1, 2].map((i) =>
     k.part(g, geo.cone(0.18 - i * 0.04, 0.6 - i * 0.1, 6), i ? '#ffd166' : '#ff8a3c', [(i - 1) * 0.08, 0.35, 0], { basic: true }),
   );
@@ -73,7 +103,18 @@ export function lanternString(k: Kit, from: THREE.Vector3, to: THREE.Vector3, n 
 
 // ---------------------------------------------------------------- buildings
 
+/** Half-timbered cottage (Blender model) in any wall and roof colour; its windows light up at night. */
 export function house(k: Kit, wall = '#f1e3c8', roof = '#c0533f') {
+  const g = propModel(k, 'house', {
+    tint: { Wall: wall, Roof: roof, ...(k.night ? { Window: '#ffd58a' } : {}) },
+    glow: k.night ? { Window: 1 } : {},
+    fallback: () => houseShape(k, wall, roof),
+  });
+  if (k.night) k.light(g, '#ffc870', 1.4, 5, [0, 1, 1.4], false);
+  return g;
+}
+
+function houseShape(k: Kit, wall: string, roof: string) {
   const g = new THREE.Group();
   k.part(g, geo.box(2.2, 1.6, 1.8), wall, [0, 0.8, 0]);
   const r = k.part(g, geo.cone(1.75, 1.2, 4), roof, [0, 2.2, 0], { rot: [0, Math.PI / 4, 0] });
@@ -81,11 +122,15 @@ export function house(k: Kit, wall = '#f1e3c8', roof = '#c0533f') {
   k.part(g, geo.box(0.5, 0.9, 0.05), DARK_WOOD, [0, 0.45, 0.91]);
   const lit = k.night ? '#ffd58a' : '#9fc4e8';
   for (const s of [-1, 1]) k.part(g, geo.box(0.4, 0.4, 0.05), lit, [0.65 * s, 1.0, 0.91], { emissive: lit, glow: k.night ? 1 : 0 });
-  if (k.night) k.light(g, '#ffc870', 1.4, 5, [0, 1, 1.4], false);
   return g;
 }
 
+/** Round thatched hut (Blender model). */
 export function hut(k: Kit) {
+  return propModel(k, 'hut', { fallback: () => hutShape(k) });
+}
+
+function hutShape(k: Kit) {
   const g = new THREE.Group();
   k.part(g, geo.cyl(1.1, 1.1, 1.3, 10), '#c9a26e', [0, 0.65, 0]);
   k.part(g, geo.cone(1.7, 1.4, 10), '#b99a55', [0, 2.0, 0], { outline: 0.03 });
@@ -93,14 +138,24 @@ export function hut(k: Kit) {
   return g;
 }
 
+/** A-frame tent (Blender model) in any canvas colour. */
 export function tent(k: Kit, color = '#d9864a') {
+  return propModel(k, 'tent', { tint: { Canvas: color }, fallback: () => tentShape(k, color) });
+}
+
+function tentShape(k: Kit, color: string) {
   const g = new THREE.Group();
   k.part(g, geo.cone(1.1, 1.5, 4), color, [0, 0.75, 0], { rot: [0, Math.PI / 4, 0] });
   k.part(g, geo.box(0.5, 0.8, 0.02), '#3a2a22', [0, 0.4, 0.58], { outline: false });
   return g;
 }
 
+/** Village well (Blender model). */
 export function well(k: Kit) {
+  return propModel(k, 'well', { fallback: () => wellShape(k) });
+}
+
+function wellShape(k: Kit) {
   const g = new THREE.Group();
   k.part(g, geo.cyl(0.6, 0.65, 0.7, 12), STONE, [0, 0.35, 0]);
   k.part(g, geo.cyl(0.48, 0.48, 0.02, 12), '#2a4a6a', [0, 0.66, 0], { outline: false });
@@ -109,7 +164,12 @@ export function well(k: Kit) {
   return g;
 }
 
+/** Market stall (Blender model) with a striped canopy in any colour. */
 export function stall(k: Kit, canopy = '#d9473f') {
+  return propModel(k, 'stall', { tint: { Canopy: canopy }, fallback: () => stallShape(k, canopy) });
+}
+
+function stallShape(k: Kit, canopy: string) {
   const g = new THREE.Group();
   k.part(g, geo.box(1.8, 0.8, 0.8), WOOD, [0, 0.4, 0]);
   for (const x of [-0.85, 0.85]) for (const z of [-0.35, 0.35]) k.part(g, geo.cyl(0.04, 0.04, 1.9, 6), DARK_WOOD, [x, 0.95, z]);
@@ -119,7 +179,12 @@ export function stall(k: Kit, canopy = '#d9473f') {
   return g;
 }
 
+/** Signpost with arrow boards (Blender model). */
 export function signpost(k: Kit) {
+  return propModel(k, 'signpost', { fallback: () => signpostShape(k) });
+}
+
+function signpostShape(k: Kit) {
   const g = new THREE.Group();
   k.part(g, geo.cyl(0.05, 0.06, 1.6, 6), WOOD, [0, 0.8, 0]);
   k.part(g, geo.box(0.8, 0.2, 0.05), '#c9a26e', [0.25, 1.35, 0], { rot: [0, 0, 0.08] });
@@ -127,7 +192,20 @@ export function signpost(k: Kit) {
   return g;
 }
 
+/** Rustic fence (Blender model, 2 m segments stretched to fill `len`). */
 export function fence(k: Kit, len = 2) {
+  const n = Math.max(1, Math.round(len / 2));
+  const g = new THREE.Group();
+  for (let i = 0; i < n; i++) {
+    const seg = propModel(k, 'fence', { fallback: () => fenceShape(k, 2) });
+    seg.scale.x = len / n / 2;
+    seg.position.x = -len / 2 + (len / n) * (i + 0.5);
+    g.add(seg);
+  }
+  return g;
+}
+
+function fenceShape(k: Kit, len: number) {
   const g = new THREE.Group();
   const posts = Math.max(2, Math.round(len / 0.7) + 1);
   for (let i = 0; i < posts; i++) k.part(g, geo.box(0.08, 0.7, 0.08), WOOD, [-len / 2 + (i * len) / (posts - 1), 0.35, 0]);
@@ -151,8 +229,14 @@ function benchShape(k: Kit) {
   return g;
 }
 
-/** Arched bridge made of deck segments along an arc (spans X). */
+/** Arched bridge (Blender model, 4 m; spans X, other spans are scaled) with any deck and rail colour. */
 export function archBridge(k: Kit, span = 4, color = '#7fc7a8', rail = '#c0392b') {
+  const g = propModel(k, 'arch_bridge', { tint: { Deck: color, Rail: rail }, fallback: () => archBridgeShape(k, 4, color, rail) });
+  g.scale.set(span / 4, span / 4, 1);
+  return g;
+}
+
+function archBridgeShape(k: Kit, span: number, color: string, rail: string) {
   const g = new THREE.Group();
   const n = 9, rise = span * 0.22;
   for (let i = 0; i < n; i++) {
@@ -172,8 +256,12 @@ export function archBridge(k: Kit, span = 4, color = '#7fc7a8', rail = '#c0392b'
   return g;
 }
 
-/** Chinese pavilion: platform, red columns, double green roof. */
+/** Chinese pavilion (Blender model): stone base, red columns, double flared roof. */
 export function pavilion(k: Kit) {
+  return propModel(k, 'pavilion', { fallback: () => pavilionShape(k) });
+}
+
+function pavilionShape(k: Kit) {
   const g = new THREE.Group();
   k.part(g, geo.cyl(1.9, 2.0, 0.3, 8), '#d8d2c0', [0, 0.15, 0]);
   for (let i = 0; i < 8; i++) {
@@ -187,7 +275,12 @@ export function pavilion(k: Kit) {
   return g;
 }
 
+/** Shinto torii gate (Blender model). */
 export function torii(k: Kit) {
+  return propModel(k, 'torii', { fallback: () => toriiShape(k) });
+}
+
+function toriiShape(k: Kit) {
   const g = new THREE.Group();
   for (const s of [-1, 1]) k.part(g, geo.cyl(0.12, 0.14, 2.6, 10), '#d9473f', [1.1 * s, 1.3, 0]);
   k.part(g, geo.box(3.0, 0.2, 0.3), '#2a2a2a', [0, 2.7, 0]);
@@ -226,7 +319,12 @@ function sofaShape(k: Kit, color: string) {
   return g;
 }
 
+/** Round coffee table with a mug and a book (Blender model). */
 export function coffeeTable(k: Kit) {
+  return propModel(k, 'coffee_table', { fallback: () => coffeeTableShape(k) });
+}
+
+function coffeeTableShape(k: Kit) {
   const g = new THREE.Group();
   k.part(g, geo.cyl(0.5, 0.5, 0.08, 16), WOOD, [0, 0.45, 0]);
   k.part(g, geo.cyl(0.08, 0.12, 0.42, 8), DARK_WOOD, [0, 0.21, 0]);
@@ -235,16 +333,28 @@ export function coffeeTable(k: Kit) {
   return g;
 }
 
+/** Floor lamp (Blender model) with a glowing shade. */
 export function floorLamp(k: Kit) {
-  const g = new THREE.Group();
-  k.part(g, geo.cyl(0.2, 0.22, 0.05, 12), '#333', [0, 0.03, 0]);
-  k.part(g, geo.cyl(0.025, 0.025, 1.6, 6), '#333', [0, 0.8, 0]);
-  k.part(g, geo.cyl(0.18, 0.3, 0.35, 12), '#ffe6b0', [0, 1.7, 0], { emissive: '#ffcf80', glow: k.night ? 1 : 0.3 });
+  const g = propModel(k, 'floor_lamp', {
+    glow: { Glow: k.night ? 1 : 0.3 },
+    fallback: () => {
+      const s = new THREE.Group();
+      k.part(s, geo.cyl(0.2, 0.22, 0.05, 12), '#333', [0, 0.03, 0]);
+      k.part(s, geo.cyl(0.025, 0.025, 1.6, 6), '#333', [0, 0.8, 0]);
+      k.part(s, geo.cyl(0.18, 0.3, 0.35, 12), '#ffe6b0', [0, 1.7, 0], { emissive: '#ffcf80', glow: k.night ? 1 : 0.3 });
+      return s;
+    },
+  });
   k.light(g, '#ffd08a', k.night ? 2.5 : 1, 6, [0, 1.6, 0], false);
   return g;
 }
 
+/** Bookshelf full of books (Blender model). */
 export function bookshelf(k: Kit) {
+  return propModel(k, 'bookshelf', { fallback: () => bookshelfShape(k) });
+}
+
+function bookshelfShape(k: Kit) {
   const g = new THREE.Group();
   k.part(g, geo.box(1.4, 2, 0.4), DARK_WOOD, [0, 1, 0]);
   const colors = ['#c0533f', '#3f7f8f', '#e0b84a', '#6d5fa8', '#4f8f3a', '#d98a6e'];
@@ -259,7 +369,12 @@ export function bookshelf(k: Kit) {
   return g;
 }
 
+/** Wooden bed with a duvet in any colour (Blender model). */
 export function bed(k: Kit, blanket = '#8fb3e8') {
+  return propModel(k, 'bed', { tint: { Blanket: blanket }, fallback: () => bedShape(k, blanket) });
+}
+
+function bedShape(k: Kit, blanket: string) {
   const g = new THREE.Group();
   k.part(g, geo.box(1.3, 0.35, 2.1), DARK_WOOD, [0, 0.18, 0]);
   k.part(g, geo.box(1.2, 0.2, 2.0), '#ffffff', [0, 0.45, 0]);
@@ -269,7 +384,14 @@ export function bed(k: Kit, blanket = '#8fb3e8') {
   return g;
 }
 
-export function desk(k: Kit, screens = 1) {
+/** Gaming desk with two glowing monitors (Blender model). */
+export function desk(k: Kit, screens = 2) {
+  const g = propModel(k, 'desk', { glow: { Screen: 1, RGB: 1 }, fallback: () => deskShape(k, screens) });
+  k.light(g, '#8fd8ff', 1.2, 3, [0, 1.1, 0.3], false);
+  return g;
+}
+
+function deskShape(k: Kit, screens: number) {
   const g = new THREE.Group();
   k.part(g, geo.box(1.6, 0.06, 0.7), '#3a3a42', [0, 0.75, 0]);
   for (const x of [-0.75, 0.75]) k.part(g, geo.box(0.05, 0.75, 0.6), '#2a2a30', [x, 0.37, 0]);
@@ -280,7 +402,6 @@ export function desk(k: Kit, screens = 1) {
   }
   k.part(g, geo.box(0.5, 0.02, 0.16), '#222', [0, 0.79, 0.12], { outline: false });
   k.part(g, geo.box(0.02, 0.01, 0.14), '#ff4fd8', [0, 0.8, 0.12], { basic: true });
-  k.light(g, '#8fd8ff', 1.2, 3, [0, 1.1, 0.3], false);
   return g;
 }
 
@@ -301,7 +422,12 @@ function chairShape(k: Kit, color: string) {
   return g;
 }
 
+/** Vintage radio on a stand (Blender model); its dial glows. */
 export function radio(k: Kit) {
+  return propModel(k, 'radio', { glow: { Glow: 0.8 }, fallback: () => radioShape(k) });
+}
+
+function radioShape(k: Kit) {
   const g = new THREE.Group();
   k.part(g, geo.box(0.7, 0.2, 0.4), DARK_WOOD, [0, 0.35, 0]);
   for (const x of [-0.28, 0.28]) k.part(g, geo.cyl(0.03, 0.03, 0.35, 6), DARK_WOOD, [x, 0.17, 0], { outline: false });
@@ -312,7 +438,14 @@ export function radio(k: Kit) {
   return g;
 }
 
+/** Bar counter with bottles (Blender model, 2.4 m; stretched to `len`) and any top colour. */
 export function counter(k: Kit, len = 2.4, top = '#6b4a33') {
+  const g = propModel(k, 'counter', { tint: { Top: top }, fallback: () => counterShape(k, 2.4, top) });
+  g.scale.x = len / 2.4;
+  return g;
+}
+
+function counterShape(k: Kit, len: number, top: string) {
   const g = new THREE.Group();
   k.part(g, geo.box(len, 1, 0.6), DARK_WOOD, [0, 0.5, 0]);
   k.part(g, geo.box(len + 0.1, 0.08, 0.75), top, [0, 1.04, 0]);
@@ -321,7 +454,12 @@ export function counter(k: Kit, len = 2.4, top = '#6b4a33') {
   return g;
 }
 
+/** Grand piano with its lid propped open (Blender model). */
 export function piano(k: Kit) {
+  return propModel(k, 'piano', { fallback: () => pianoShape(k) });
+}
+
+function pianoShape(k: Kit) {
   const g = new THREE.Group();
   k.part(g, geo.box(1.5, 0.35, 1.1), '#15151a', [0, 0.85, 0]);
   k.part(g, geo.box(1.4, 0.04, 0.9), '#15151a', [0.1, 1.35, -0.2], { rot: [0.5, 0, 0] });
@@ -330,11 +468,18 @@ export function piano(k: Kit) {
   return g;
 }
 
+/** Brick fireplace (Blender model) with a flickering fire. */
 export function fireplace(k: Kit) {
-  const g = new THREE.Group();
-  k.part(g, geo.box(1.8, 1.5, 0.6), '#b07a5a', [0, 0.75, 0]);
-  k.part(g, geo.box(0.9, 0.7, 0.2), '#2a1a14', [0, 0.45, 0.25], { outline: false });
-  k.part(g, geo.box(2.0, 0.12, 0.75), '#6b4a33', [0, 1.55, 0.05]);
+  const g = propModel(k, 'fireplace', {
+    glow: { Ember: 1.2 },
+    fallback: () => {
+      const s = new THREE.Group();
+      k.part(s, geo.box(1.8, 1.5, 0.6), '#b07a5a', [0, 0.75, 0]);
+      k.part(s, geo.box(0.9, 0.7, 0.2), '#2a1a14', [0, 0.45, 0.25], { outline: false });
+      k.part(s, geo.box(2.0, 0.12, 0.75), '#6b4a33', [0, 1.55, 0.05]);
+      return s;
+    },
+  });
   const f = k.part(g, geo.cone(0.2, 0.45, 6), '#ffb347', [0, 0.35, 0.3], { basic: true });
   k.light(g, '#ff9a40', 2.5, 6, [0, 0.5, 0.6]);
   k.animate((t) => f.scale.set(1, 0.85 + Math.sin(t * 11) * 0.15, 1));
@@ -357,7 +502,12 @@ export function rockingChair(k: Kit) {
   return g;
 }
 
+/** Baby crib with a hanging mobile (Blender model). */
 export function crib(k: Kit) {
+  return propModel(k, 'crib', { fallback: () => cribShape(k) });
+}
+
+function cribShape(k: Kit) {
   const g = new THREE.Group();
   k.part(g, geo.box(1.1, 0.12, 0.7), '#f4e6d4', [0, 0.45, 0]);
   k.part(g, geo.box(1.0, 0.1, 0.6), '#bfe0f5', [0, 0.55, 0], { outline: false });
@@ -368,7 +518,12 @@ export function crib(k: Kit) {
   return g;
 }
 
+/** Painter's easel with a landscape painting (Blender model). */
 export function easel(k: Kit) {
+  return propModel(k, 'easel', { fallback: () => easelShape(k) });
+}
+
+function easelShape(k: Kit) {
   const g = new THREE.Group();
   for (const s of [-1, 1]) k.part(g, geo.cyl(0.03, 0.03, 1.7, 5), WOOD, [0.35 * s, 0.85, 0], { rot: [0.1, 0, -0.15 * s] });
   k.part(g, geo.cyl(0.03, 0.03, 1.6, 5), WOOD, [0, 0.8, -0.3], { rot: [-0.35, 0, 0] });
@@ -378,14 +533,24 @@ export function easel(k: Kit) {
   return g;
 }
 
+/** Gravestone (Blender model). */
 export function tombstone(k: Kit) {
+  return propModel(k, 'tombstone', { fallback: () => tombstoneShape(k) });
+}
+
+function tombstoneShape(k: Kit) {
   const g = new THREE.Group();
   k.part(g, geo.box(0.6, 0.8, 0.18), '#8a8a92', [0, 0.4, 0]);
   k.part(g, geo.cyl(0.3, 0.3, 0.18, 12, ), '#8a8a92', [0, 0.8, 0], { rot: [Math.PI / 2, 0, 0] });
   return g;
 }
 
+/** Brass telescope on a tripod (Blender model). */
 export function telescope(k: Kit) {
+  return propModel(k, 'telescope', { fallback: () => telescopeShape(k) });
+}
+
+function telescopeShape(k: Kit) {
   const g = new THREE.Group();
   for (let i = 0; i < 3; i++) {
     const a = (i / 3) * Math.PI * 2;
@@ -395,7 +560,14 @@ export function telescope(k: Kit) {
   return g;
 }
 
+/** Wooden crate (Blender model, 0.7 m; other sizes are scaled). */
 export function crate(k: Kit, s = 0.7) {
+  const g = propModel(k, 'crate', { fallback: () => crateShape(k, 0.7) });
+  g.scale.setScalar(s / 0.7);
+  return g;
+}
+
+function crateShape(k: Kit, s: number) {
   const g = new THREE.Group();
   k.part(g, geo.box(s, s, s), '#a67c52', [0, s / 2, 0]);
   k.part(g, geo.box(s * 1.02, 0.08, s * 1.02), '#7a5436', [0, s * 0.8, 0], { outline: false });
@@ -403,14 +575,24 @@ export function crate(k: Kit, s = 0.7) {
   return g;
 }
 
+/** Wooden barrel (Blender model). */
 export function barrel(k: Kit) {
+  return propModel(k, 'barrel', { fallback: () => barrelShape(k) });
+}
+
+function barrelShape(k: Kit) {
   const g = new THREE.Group();
   k.part(g, geo.cyl(0.32, 0.32, 0.8, 12), '#8a5a3a', [0, 0.4, 0], { scale: [1, 1, 1] });
   for (const y of [0.15, 0.65]) k.part(g, geo.cyl(0.33, 0.33, 0.05, 12), '#444', [0, y, 0], { outline: false });
   return g;
 }
 
+/** Round cafe table (Blender model) with a tablecloth in any colour. */
 export function table(k: Kit, cloth = '#f4efe6') {
+  return propModel(k, 'table', { tint: { Cloth: cloth }, fallback: () => tableShape(k, cloth) });
+}
+
+function tableShape(k: Kit, cloth: string) {
   const g = new THREE.Group();
   k.part(g, geo.cyl(0.6, 0.6, 0.06, 16), cloth, [0, 0.75, 0]);
   k.part(g, geo.cyl(0.05, 0.08, 0.72, 8), '#333', [0, 0.36, 0]);
@@ -418,7 +600,12 @@ export function table(k: Kit, cloth = '#f4efe6') {
   return g;
 }
 
+/** Straw training dummy (Blender model). */
 export function trainingDummy(k: Kit) {
+  return propModel(k, 'training_dummy', { fallback: () => trainingDummyShape(k) });
+}
+
+function trainingDummyShape(k: Kit) {
   const g = new THREE.Group();
   k.part(g, geo.cyl(0.06, 0.06, 1.4, 6), WOOD, [0, 0.7, 0]);
   k.part(g, geo.cyl(0.25, 0.28, 0.8, 10), '#d9bf8c', [0, 1.1, 0]);
@@ -427,7 +614,12 @@ export function trainingDummy(k: Kit) {
   return g;
 }
 
+/** Weapon rack with spears, a sword and a shield (Blender model). */
 export function weaponRack(k: Kit) {
+  return propModel(k, 'weapon_rack', { fallback: () => weaponRackShape(k) });
+}
+
+function weaponRackShape(k: Kit) {
   const g = new THREE.Group();
   for (const s of [-1, 1]) k.part(g, geo.box(0.08, 1.2, 0.08), WOOD, [0.7 * s, 0.6, 0]);
   k.part(g, geo.box(1.5, 0.08, 0.1), WOOD, [0, 1.1, 0]);
@@ -439,15 +631,35 @@ export function weaponRack(k: Kit) {
   return g;
 }
 
+/** Banner on a pole (Blender models), cloth in any colour; the cloth sways. */
 export function banner(k: Kit, color = '#b8322a') {
-  const g = new THREE.Group();
-  k.part(g, geo.cyl(0.04, 0.04, 3, 6), '#3a2a22', [0, 1.5, 0]);
-  const cloth = k.part(g, geo.box(0.7, 1.1, 0.03), color, [0.38, 2.4, 0]);
+  const g = propModel(k, 'banner_pole', {
+    fallback: () => {
+      const s = new THREE.Group();
+      k.part(s, geo.cyl(0.04, 0.04, 3, 6), '#3a2a22', [0, 1.5, 0]);
+      return s;
+    },
+  });
+  const cloth = propModel(k, 'banner_cloth', {
+    tint: { Cloth: color },
+    fallback: () => {
+      const s = new THREE.Group();
+      k.part(s, geo.box(0.7, 1.1, 0.03), color, [0, 0, 0]);
+      return s;
+    },
+  });
+  cloth.position.set(0.38, 2.4, 0);
+  g.add(cloth);
   k.animate((t) => (cloth.rotation.y = Math.sin(t * 2 + g.id) * 0.15));
   return g;
 }
 
+/** Covered wagon (Blender model). */
 export function wagon(k: Kit) {
+  return propModel(k, 'wagon', { fallback: () => wagonShape(k) });
+}
+
+function wagonShape(k: Kit) {
   const g = new THREE.Group();
   k.part(g, geo.box(1.4, 0.5, 2.2), WOOD, [0, 0.75, 0]);
   const cover = k.part(g, new THREE.CylinderGeometry(0.75, 0.75, 2.1, 12, 1, true, -Math.PI / 2, Math.PI), '#f1e3c8', [0, 1.0, 0], {
@@ -460,8 +672,10 @@ export function wagon(k: Kit) {
   return g;
 }
 
+/** Summoning circle: a stone ring with glowing runes and pillars (Blender model), a spinning light ring and a beam. */
 export function portal(k: Kit, color = '#9f7bff') {
   const g = new THREE.Group();
+  g.add(propModel(k, 'portal_base', { tint: { Rune: color }, glow: { Rune: 1.2 }, fallback: () => new THREE.Group() }));
   k.part(g, geo.torus(1.5, 0.06, Math.PI * 2, 6, 48), color, [0, 0.05, 0], { rot: [Math.PI / 2, 0, 0], basic: true });
   const inner = k.part(g, geo.torus(1.1, 0.04, Math.PI * 2, 6, 6), color, [0, 0.06, 0], { rot: [Math.PI / 2, 0, 0], basic: true });
   k.part(g, geo.disc(1.5, 48), color, [0, 0.03, 0], { rot: [-Math.PI / 2, 0, 0], basic: true, opacity: 0.25 });
@@ -474,7 +688,14 @@ export function portal(k: Kit, color = '#9f7bff') {
   return g;
 }
 
+/** Crenellated castle wall (Blender model, 4 m; stretched to `len`). */
 export function wallSegment(k: Kit, len = 4) {
+  const g = propModel(k, 'wall_segment', { fallback: () => wallSegmentShape(k, 4) });
+  g.scale.x = len / 4;
+  return g;
+}
+
+function wallSegmentShape(k: Kit, len: number) {
   const g = new THREE.Group();
   k.part(g, geo.box(len, 1.8, 0.6), '#9a948a', [0, 0.9, 0]);
   for (let x = -len / 2 + 0.3; x <= len / 2; x += 0.8) k.part(g, geo.box(0.45, 0.4, 0.62), '#9a948a', [x, 2.0, 0]);

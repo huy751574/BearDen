@@ -12,7 +12,16 @@ const DARK_WOOD = '#5a3a26';
 
 // ---------------------------------------------------------------- landmarks
 
+/** Fairy-tale castle (Blender model); its windows light up at night. */
 export function castle(k: Kit) {
+  return propModel(k, 'castle', {
+    tint: k.night ? { Window: '#ffd58a' } : {},
+    glow: k.night ? { Window: 1 } : {},
+    fallback: () => castleShape(k),
+  });
+}
+
+function castleShape(k: Kit) {
   const g = new THREE.Group();
   const wall = '#eeeae2', roof = '#4f6fa8';
   k.part(g, geo.box(3.2, 1.8, 2), wall, [0, 0.9, 0]);
@@ -28,7 +37,12 @@ export function castle(k: Kit) {
   return g;
 }
 
+/** Stepped pyramid with a sphinx (Blender model). */
 export function pyramid(k: Kit) {
+  return propModel(k, 'pyramid', { fallback: () => pyramidShape(k) });
+}
+
+function pyramidShape(k: Kit) {
   const g = new THREE.Group();
   k.part(g, geo.cone(3, 3.4, 4), '#d9aa62', [0, 1.7, 0], { rot: [0, Math.PI / 4, 0], outline: 0.04 });
   k.part(g, geo.cone(0.45, 0.5, 4), '#f0d58a', [0, 3.2, 0], { rot: [0, Math.PI / 4, 0], outline: false });
@@ -41,7 +55,12 @@ export function pyramid(k: Kit) {
   return g;
 }
 
+/** Khmer-style temple with five towers (Blender model). */
 export function temple(k: Kit) {
+  return propModel(k, 'temple', { fallback: () => templeShape(k) });
+}
+
+function templeShape(k: Kit) {
   const g = new THREE.Group();
   const stone = '#a79c86';
   for (let i = 0; i < 3; i++) k.part(g, geo.box(3.6 - i * 0.9, 0.5, 3.6 - i * 0.9), stone, [0, 0.25 + i * 0.5, 0]);
@@ -56,14 +75,24 @@ export function temple(k: Kit) {
   return g;
 }
 
+/** Mount Fuji with a snow cap (Blender model). */
 export function fuji(k: Kit) {
+  return propModel(k, 'fuji', { fallback: () => fujiShape(k) });
+}
+
+function fujiShape(k: Kit) {
   const g = new THREE.Group();
   k.part(g, geo.cone(3.6, 3.8, 16), '#5a6f9a', [0, 1.9, 0], { outline: 0.04 });
   k.part(g, geo.cone(1.45, 1.55, 16), '#ffffff', [0, 3.03, 0], { outline: false });
   return g;
 }
 
+/** Moon landing site: flag, rover, bootprints (Blender model). */
 export function moonBase(k: Kit) {
+  return propModel(k, 'moon_base', { fallback: () => moonBaseShape(k) });
+}
+
+function moonBaseShape(k: Kit) {
   const g = new THREE.Group();
   // Flag
   k.part(g, geo.cyl(0.03, 0.03, 2, 6), '#dddddd', [0, 1, 0]);
@@ -82,14 +111,26 @@ export function moonBase(k: Kit) {
   return g;
 }
 
+/** Moon crater (Blender model, 1 m; scaled to `r`). */
 export function crater(k: Kit, r = 1) {
+  const g = propModel(k, 'crater', { fallback: () => craterShape(k, 1) });
+  g.scale.setScalar(r);
+  return g;
+}
+
+function craterShape(k: Kit, r: number) {
   const g = new THREE.Group();
   k.part(g, geo.torus(r, r * 0.18, Math.PI * 2, 6, 20), '#9a9aa2', [0, 0.02, 0], { rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.5], outline: false });
   k.part(g, geo.disc(r * 0.9, 20), '#6f6f78', [0, 0.03, 0], { rot: [-Math.PI / 2, 0, 0], outline: false });
   return g;
 }
 
+/** Throne of swords on a dais (Blender model); the player can climb up and sit on it. */
 export function throne(k: Kit) {
+  return propModel(k, 'throne', { sittable: true, fallback: () => withSeats(throneShape(k), [[0, 1.3, -0.1]]) });
+}
+
+function throneShape(k: Kit) {
   const g = new THREE.Group();
   k.part(g, geo.box(3, 0.4, 2.2), '#6f6a66', [0, 0.2, 0]);
   k.part(g, geo.box(2.2, 0.3, 1.6), '#6f6a66', [0, 0.55, -0.2]);
@@ -102,13 +143,17 @@ export function throne(k: Kit) {
     k.part(g, geo.box(0.06, len, 0.02), '#c8ccd4', [Math.sin(a) * 0.7, 2.8 + Math.cos(a) * 0.6, -0.8], { rot: [0, 0, -a * 0.6], outline: 0.01 });
   }
   for (const s of [-1, 1]) k.part(g, geo.box(0.25, 0.5, 1.0), '#4a4a52', [0.6 * s, 1.5, -0.3]);
-  // The player can climb up and sit on it.
-  withSeats(g, [[0, 1.3, -0.1]]);
-  k.sittable(g);
   return g;
 }
 
+/** Passenger car on a track (Blender model); its windows glow, brighter at night. */
 export function trainCar(k: Kit) {
+  const g = propModel(k, 'train_car', { glow: { Window: k.night ? 1.2 : 0.4 }, fallback: () => trainCarShape(k) });
+  if (k.night) k.light(g, '#ffd070', 2, 6, [0, 1.4, 1.2], false);
+  return g;
+}
+
+function trainCarShape(k: Kit) {
   const g = new THREE.Group();
   for (const z of [-0.55, 0.55]) k.part(g, geo.box(0.08, 0.06, 7), '#777', [0, 0.05, 0], { rot: [0, Math.PI / 2, 0], scale: 1 }).position.set(0, 0.05, z);
   for (let x = -3.2; x <= 3.2; x += 0.6) k.part(g, geo.box(0.2, 0.05, 1.5), DARK_WOOD, [x, 0.02, 0], { outline: false });
@@ -121,11 +166,17 @@ export function trainCar(k: Kit) {
     }
   }
   for (const x of [-1.6, 1.6]) for (const z of [-0.6, 0.6]) k.part(g, geo.cyl(0.25, 0.25, 0.1, 12), '#333', [x, 0.3, z], { rot: [Math.PI / 2, 0, 0] });
-  if (k.night) k.light(g, '#ffd070', 2, 6, [0, 1.4, 1.2], false);
   return g;
 }
 
+/** Ruined fluted column with ivy (Blender model, 1.8 m shaft; stretched to `h`). */
 export function brokenColumn(k: Kit, h = 1.8) {
+  const g = propModel(k, 'broken_column', { fallback: () => brokenColumnShape(k, 1.8) });
+  g.scale.y = (h + 0.3) / 2.1;
+  return g;
+}
+
+function brokenColumnShape(k: Kit, h: number) {
   const g = new THREE.Group();
   k.part(g, geo.box(0.8, 0.2, 0.8), '#d8d2c0', [0, 0.1, 0]);
   k.part(g, geo.cyl(0.28, 0.3, h, 12), '#e6e0d0', [0, 0.2 + h / 2, 0]);
@@ -133,7 +184,15 @@ export function brokenColumn(k: Kit, h = 1.8) {
   return g;
 }
 
+/** Coral cluster (Blender model), randomly sized and turned. */
 export function coral(k: Kit) {
+  const g = propModel(k, 'coral', { fallback: () => coralShape(k) });
+  g.scale.setScalar(0.55 + k.rand() * 0.35);
+  g.rotation.y = k.rand() * Math.PI * 2;
+  return g;
+}
+
+function coralShape(k: Kit) {
   const g = new THREE.Group();
   const colors = ['#ff7e8a', '#ffb05a', '#b58cff', '#5fd3c8'];
   for (let i = 0; i < 5; i++) {
@@ -145,7 +204,12 @@ export function coral(k: Kit) {
   return g;
 }
 
+/** A half-dug mammoth skeleton with a roped-off dig site (Blender model). */
 export function mammothBones(k: Kit) {
+  return propModel(k, 'mammoth_bones', { fallback: () => mammothBonesShape(k) });
+}
+
+function mammothBonesShape(k: Kit) {
   const g = new THREE.Group();
   const bone = '#efe6d2';
   for (let i = 0; i < 6; i++) {
@@ -162,46 +226,90 @@ export function mammothBones(k: Kit) {
   return g;
 }
 
+/** Ship mast with rigging and a billowing sail (Blender models). */
 export function mast(k: Kit) {
-  const g = new THREE.Group();
-  k.part(g, geo.cyl(0.14, 0.18, 6, 10), DARK_WOOD, [0, 3, 0]);
-  k.part(g, geo.cyl(0.07, 0.07, 3, 8), DARK_WOOD, [0, 4.2, 0], { rot: [0, 0, Math.PI / 2] });
-  const sail = k.part(g, geo.box(2.8, 2.6, 0.05), '#f4ecd8', [0, 2.8, 0.2]);
-  k.animate((t) => (sail.scale.z = 1 + Math.sin(t * 1.5) * 0.8));
-  k.part(g, geo.cyl(0.25, 0.25, 0.4, 10), DARK_WOOD, [0, 5.9, 0]);
+  const g = propModel(k, 'mast', {
+    fallback: () => {
+      const s = new THREE.Group();
+      k.part(s, geo.cyl(0.14, 0.18, 6, 10), DARK_WOOD, [0, 3, 0]);
+      k.part(s, geo.cyl(0.07, 0.07, 3, 8), DARK_WOOD, [0, 4.2, 0], { rot: [0, 0, Math.PI / 2] });
+      k.part(s, geo.cyl(0.25, 0.25, 0.4, 10), DARK_WOOD, [0, 5.9, 0]);
+      return s;
+    },
+  });
+  const sail = propModel(k, 'mast_sail', {
+    fallback: () => {
+      const s = new THREE.Group();
+      k.part(s, geo.box(2.8, 2.6, 0.05), '#f4ecd8', [0, 0, 0]);
+      return s;
+    },
+  });
+  sail.position.set(0, 2.8, 0.2);
+  g.add(sail);
+  k.animate((t) => (sail.scale.z = 1 + Math.sin(t * 1.5) * 0.4));
   return g;
 }
 
+/** Ship's wheel on a pedestal (Blender models); the wheel sways. */
 export function shipWheel(k: Kit) {
-  const g = new THREE.Group();
-  k.part(g, geo.box(0.3, 1, 0.3), DARK_WOOD, [0, 0.5, 0]);
-  const w = new THREE.Group();
-  k.part(w, geo.torus(0.45, 0.04, Math.PI * 2, 6, 20), WOOD, [0, 0, 0]);
-  for (let i = 0; i < 4; i++) k.part(w, geo.cyl(0.025, 0.025, 1.2, 5), WOOD, [0, 0, 0], { rot: [0, 0, (i * Math.PI) / 4], outline: false });
-  w.position.set(0, 1.2, 0.2);
+  const g = propModel(k, 'ship_wheel_stand', {
+    fallback: () => {
+      const s = new THREE.Group();
+      k.part(s, geo.box(0.3, 1, 0.3), DARK_WOOD, [0, 0.5, 0]);
+      return s;
+    },
+  });
+  const w = propModel(k, 'ship_wheel', {
+    fallback: () => {
+      const s = new THREE.Group();
+      k.part(s, geo.torus(0.45, 0.04, Math.PI * 2, 6, 20), WOOD, [0, 0, 0]);
+      for (let i = 0; i < 4; i++) k.part(s, geo.cyl(0.025, 0.025, 1.2, 5), WOOD, [0, 0, 0], { rot: [0, 0, (i * Math.PI) / 4], outline: false });
+      return s;
+    },
+  });
+  w.position.set(0, 1.2, 0.25);
   g.add(w);
   k.animate((t) => (w.rotation.z = Math.sin(t * 0.7) * 0.6));
   return g;
 }
 
+/** Limestone karst pillar (Blender model, 3 m; stretched to `h`). */
 export function karst(k: Kit, h = 3) {
+  const g = propModel(k, 'karst', { fallback: () => karstShape(k, 3) });
+  g.scale.y = h / 3;
+  return g;
+}
+
+function karstShape(k: Kit, h: number) {
   const g = new THREE.Group();
   k.part(g, geo.cyl(0.5, 0.8, h, 8), '#8f9a92', [0, h / 2, 0], { outline: 0.03 });
   k.part(g, geo.ico(0.75), '#5f9a55', [0, h + 0.1, 0], { scale: [1, 0.6, 1] });
   return g;
 }
 
+/** Rowing boat with a reed shelter (Blender model), hull in any colour; it rocks. */
 export function boat(k: Kit, color = '#8a5a3a') {
-  const g = new THREE.Group();
-  const hull = k.part(g, geo.cyl(0.45, 0.3, 2.4, 10, ), color, [0, 0.25, 0], { rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.55] });
-  hull.scale.set(1, 1, 0.5);
-  const roof = k.part(g, new THREE.CylinderGeometry(0.5, 0.5, 1.1, 10, 1, true, -Math.PI / 2, Math.PI), '#c9a26e', [0, 0.45, 0], { rot: [Math.PI / 2, 0, 0] });
-  (roof.material as THREE.Material).side = THREE.DoubleSide;
+  const g = propModel(k, 'boat', {
+    tint: { Hull: color },
+    fallback: () => {
+      const s = new THREE.Group();
+      const hull = k.part(s, geo.cyl(0.45, 0.3, 2.4, 10, ), color, [0, 0.25, 0], { rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.55] });
+      hull.scale.set(1, 1, 0.5);
+      const roof = k.part(s, new THREE.CylinderGeometry(0.5, 0.5, 1.1, 10, 1, true, -Math.PI / 2, Math.PI), '#c9a26e', [0, 0.45, 0], { rot: [Math.PI / 2, 0, 0] });
+      (roof.material as THREE.Material).side = THREE.DoubleSide;
+      return s;
+    },
+  });
   k.animate((t) => (g.rotation.z = Math.sin(t * 1.1 + g.id) * 0.05));
   return g;
 }
 
+/** Giant sea turtle (Blender model). */
 export function turtle(k: Kit) {
+  return propModel(k, 'turtle', { fallback: () => turtleShape(k) });
+}
+
+function turtleShape(k: Kit) {
   const g = new THREE.Group();
   k.part(g, geo.sph(1.3, 16, 10, ), '#4f8f5a', [0, 0.3, 0], { scale: [1, 0.45, 1.2] });
   k.part(g, geo.sph(0.4, 12, 10), '#8fbf7a', [0, 0.35, 1.55]);
@@ -209,7 +317,12 @@ export function turtle(k: Kit) {
   return g;
 }
 
+/** Beach tiki bar with a thatched roof (Blender model). */
 export function tikiHut(k: Kit) {
+  return propModel(k, 'tiki_hut', { fallback: () => tikiHutShape(k) });
+}
+
+function tikiHutShape(k: Kit) {
   const g = new THREE.Group();
   for (const x of [-0.9, 0.9]) for (const z of [-0.9, 0.9]) k.part(g, geo.cyl(0.07, 0.07, 1.9, 6), '#8a6a44', [x, 0.95, z]);
   k.part(g, geo.cone(1.8, 1.2, 4), '#c9a95e', [0, 2.4, 0], { rot: [0, Math.PI / 4, 0], outline: 0.03 });
@@ -217,13 +330,19 @@ export function tikiHut(k: Kit) {
   return g;
 }
 
+/** Biplane (Blender model) with a spinning propeller. */
 export function airplane(k: Kit) {
-  const g = new THREE.Group();
-  k.part(g, geo.cyl(0.35, 0.2, 2.6, 12), '#e8483f', [0, 0, 0], { rot: [Math.PI / 2, 0, 0] });
-  k.part(g, geo.box(3.4, 0.08, 0.7), '#f4d35e', [0, 0, 0.2]);
-  k.part(g, geo.box(1.2, 0.06, 0.4), '#f4d35e', [0, 0.05, -1.15]);
-  k.part(g, geo.box(0.06, 0.5, 0.4), '#e8483f', [0, 0.3, -1.15]);
-  const prop = k.part(g, geo.box(0.9, 0.08, 0.04), '#333', [0, 0, 1.33]);
+  const g = propModel(k, 'airplane', {
+    fallback: () => {
+      const s = new THREE.Group();
+      k.part(s, geo.cyl(0.35, 0.2, 2.6, 12), '#e8483f', [0, 0, 0], { rot: [Math.PI / 2, 0, 0] });
+      k.part(s, geo.box(3.4, 0.08, 0.7), '#f4d35e', [0, 0, 0.2]);
+      k.part(s, geo.box(1.2, 0.06, 0.4), '#f4d35e', [0, 0.05, -1.15]);
+      k.part(s, geo.box(0.06, 0.5, 0.4), '#e8483f', [0, 0.3, -1.15]);
+      return s;
+    },
+  });
+  const prop = k.part(g, geo.box(0.9, 0.08, 0.04), '#333', [0, 0, 1.42]);
   k.animate((t) => (prop.rotation.z = t * 30));
   return g;
 }
@@ -231,7 +350,15 @@ export function airplane(k: Kit) {
 // ---------------------------------------------------------------- theme set pieces
 
 /** Giant kneeling mecha bear on a hangar pad. */
+/** Chunky mech (Blender model); its core and eyes glow in the scene's accent colour. */
 export function mecha(k: Kit) {
+  const glow = k.look.accent;
+  const g = propModel(k, 'mecha', { tint: { Glow: glow }, glow: { Glow: 1 }, fallback: () => mechaShape(k) });
+  k.light(g, glow, 3, 7, [0, 2.2, 1.5]);
+  return g;
+}
+
+function mechaShape(k: Kit) {
   const g = new THREE.Group();
   const armor = '#3b3a44', trim = '#e0b84a', glow = k.look.accent;
   k.part(g, geo.box(2.2, 2.2, 1.6), armor, [0, 1.9, 0]);
@@ -245,12 +372,18 @@ export function mecha(k: Kit) {
     k.part(g, geo.box(0.8, 0.6, 1.4), armor, [0.7 * s, 0.3, 0.6]);
   }
   k.part(g, geo.box(0.9, 0.35, 0.3), '#c9976a', [0, 3.35, 1.05], { outline: 0.01 });
-  k.light(g, glow, 3, 7, [0, 2.2, 1.5]);
   return g;
 }
 
 /** Yellow-black hazard ring floor (walk-through). */
+/** Landing pad (Blender model, 4.5 m; stretched to `r`) with glowing edge lights. */
 export function hangarPad(k: Kit, r = 4.5) {
+  const g = propModel(k, 'hangar_pad', { glow: { Glow: 1 }, fallback: () => hangarPadShape(k, 4.5) });
+  g.scale.set(r / 4.5, 1, r / 4.5);
+  return g;
+}
+
+function hangarPadShape(k: Kit, r: number) {
   const g = new THREE.Group();
   k.part(g, geo.cyl(r, r, 0.08, 40), '#4a4d58', [0, 0.04, 0], { outline: 0.02 });
   for (let i = 0; i < 24; i++) {
@@ -262,10 +395,17 @@ export function hangarPad(k: Kit, r = 4.5) {
   return g;
 }
 
+/** Stage spotlight on a truss stand (Blender model) with a swaying beam. */
 export function spotlight(k: Kit, color = '#ffffff') {
-  const g = new THREE.Group();
-  k.part(g, geo.cyl(0.08, 0.1, 2.4, 8), '#333', [0, 1.2, 0]);
-  k.part(g, geo.cyl(0.25, 0.3, 0.45, 10), '#222', [0, 2.5, 0.1], { rot: [-0.6, 0, 0] });
+  const g = propModel(k, 'spotlight_stand', {
+    glow: { Glow: 1 },
+    fallback: () => {
+      const s = new THREE.Group();
+      k.part(s, geo.cyl(0.08, 0.1, 2.4, 8), '#333', [0, 1.2, 0]);
+      k.part(s, geo.cyl(0.25, 0.3, 0.45, 10), '#222', [0, 2.5, 0.1], { rot: [-0.6, 0, 0] });
+      return s;
+    },
+  });
   const beam = k.part(g, geo.cone(1.4, 7, 20, ), color, [0, 2.6 - 3.3, 3.2], { rot: [Math.PI - 0.6, 0, 0], basic: true, opacity: 0.1, shadow: false });
   beam.renderOrder = 2;
   k.animate((t) => (beam.rotation.z = Math.sin(t * 0.5 + g.id) * 0.2));
@@ -273,24 +413,29 @@ export function spotlight(k: Kit, color = '#ffffff') {
 }
 
 /** Idol stage: round deck, truss arch, speakers, light-up floor edge. */
+/** Idol stage (Blender model: deck, accent rings, truss, speakers, mic) with blinking bulbs. */
 export function idolStage(k: Kit) {
-  const g = new THREE.Group();
   const accent = k.look.accent;
-  k.part(g, geo.cyl(2.6, 2.8, 0.6, 24), '#2e2a3a', [0, 0.3, 0]);
-  k.part(g, geo.torus(2.62, 0.05, Math.PI * 2, 6, 48), accent, [0, 0.6, 0], { rot: [Math.PI / 2, 0, 0], basic: true });
-  for (const s of [-1, 1]) {
-    k.part(g, geo.box(0.25, 3.6, 0.25), '#b8bcc8', [2.3 * s, 2.2, -1.2]);
-    k.part(g, geo.box(0.8, 1.1, 0.6), '#1a1a22', [1.9 * s, 1.15, 0.7]);
-    k.part(g, geo.cyl(0.25, 0.25, 0.05, 12), '#555', [1.9 * s, 1.25, 1.01], { rot: [Math.PI / 2, 0, 0], outline: false });
-  }
-  k.part(g, geo.box(4.85, 0.25, 0.25), '#b8bcc8', [0, 4, -1.2]);
+  const g = propModel(k, 'idol_stage', {
+    tint: { Accent: accent },
+    glow: { Accent: 1 },
+    fallback: () => {
+      const s = new THREE.Group();
+      k.part(s, geo.cyl(2.6, 2.8, 0.6, 24), '#2e2a3a', [0, 0.3, 0]);
+      k.part(s, geo.torus(2.62, 0.05, Math.PI * 2, 6, 48), accent, [0, 0.6, 0], { rot: [Math.PI / 2, 0, 0], basic: true });
+      for (const x of [-1, 1]) {
+        k.part(s, geo.box(0.25, 3.6, 0.25), '#b8bcc8', [2.3 * x, 2.2, -1.2]);
+        k.part(s, geo.box(0.8, 1.1, 0.6), '#1a1a22', [1.9 * x, 1.15, 0.7]);
+      }
+      k.part(s, geo.box(4.85, 0.25, 0.25), '#b8bcc8', [0, 4, -1.2]);
+      k.part(s, geo.cyl(0.02, 0.02, 0.95, 5), '#333', [0, 1.08, 1.15]);
+      return s;
+    },
+  });
   const bulbs: THREE.Mesh[] = [];
   for (let i = 0; i < 6; i++) bulbs.push(k.part(g, geo.sph(0.12, 8, 6), i % 2 ? accent : '#ffffff', [-2 + i * 0.8, 3.8, -1.05], { basic: true }));
   // Mic stand at the front, mouth-high for a chibi singer standing just behind it
   // (the performer's spot is the deck centre; a taller stand poked through her).
-  k.part(g, geo.cyl(0.15, 0.18, 0.04, 12), '#333', [0, 0.62, 1.15]);
-  k.part(g, geo.cyl(0.02, 0.02, 0.95, 5), '#333', [0, 1.08, 1.15]);
-  k.part(g, geo.sph(0.07, 8, 6), '#666', [0, 1.6, 1.1], { outline: false });
   k.light(g, accent, 3, 9, [0, 3, 1.5]);
   k.animate((t) => bulbs.forEach((b, i) => (b.visible = Math.sin(t * 4 + i) > -0.3)));
   return g;
@@ -358,7 +503,12 @@ export function concertStage(k: Kit, radius = 2.9) {
   return g;
 }
 
+/** Speaker's podium with music stands (Blender model). */
 export function podium(k: Kit) {
+  return propModel(k, 'podium', { fallback: () => podiumShape(k) });
+}
+
+function podiumShape(k: Kit) {
   const g = new THREE.Group();
   k.part(g, geo.cyl(0.6, 0.7, 0.4, 12), '#b8322a', [0, 0.2, 0]);
   k.part(g, geo.cyl(0.03, 0.03, 1.1, 5), '#333', [0, 0.95, 0.35]);
@@ -376,14 +526,23 @@ export function podium(k: Kit) {
 }
 
 /** Stone-ringed hot spring with rising steam. */
+/** Hot spring (Blender model: water, stone ring, spout, bucket; 2.4 m, stretched to `r`) with rising steam. */
 export function onsenPool(k: Kit, r = 2.4) {
   const g = new THREE.Group();
-  k.part(g, geo.cyl(r, r, 0.1, 32), '#7fc9d9', [0, 0.05, 0], { emissive: '#7fc9d9', glow: 0.25, outline: false });
-  const n = Math.round(r * 7);
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2, s = 0.3 + k.rand() * 0.25;
-    k.part(g, geo.dodec(s), '#8d8d95', [Math.cos(a) * r, s * 0.4, Math.sin(a) * r], { outline: 0.02 });
-  }
+  const rim = propModel(k, 'onsen_rim', {
+    glow: { Water: 0.25 },
+    fallback: () => {
+      const s = new THREE.Group();
+      k.part(s, geo.cyl(2.4, 2.4, 0.1, 32), '#7fc9d9', [0, 0.05, 0], { emissive: '#7fc9d9', glow: 0.25, outline: false });
+      for (let i = 0; i < 17; i++) {
+        const a = (i / 17) * Math.PI * 2, sz = 0.3 + k.rand() * 0.25;
+        k.part(s, geo.dodec(sz), '#8d8d95', [Math.cos(a) * 2.4, sz * 0.4, Math.sin(a) * 2.4], { outline: 0.02 });
+      }
+      return s;
+    },
+  });
+  rim.scale.set(r / 2.4, 1, r / 2.4);
+  g.add(rim);
   const steam: THREE.Mesh[] = [];
   for (let i = 0; i < 10; i++) {
     const m = k.part(g, geo.sph(0.35, 8, 6), '#ffffff', [0, 0, 0], { basic: true, opacity: 0.18 });
@@ -398,7 +557,14 @@ export function onsenPool(k: Kit, r = 2.4) {
   return g;
 }
 
+/** Bamboo fence (Blender model, 3 m; stretched to `len`). */
 export function bambooFence(k: Kit, len = 3) {
+  const g = propModel(k, 'bamboo_fence', { fallback: () => bambooFenceShape(k, 3) });
+  g.scale.x = len / 3;
+  return g;
+}
+
+function bambooFenceShape(k: Kit, len: number) {
   const g = new THREE.Group();
   for (let x = -len / 2; x <= len / 2; x += 0.16) k.part(g, geo.cyl(0.07, 0.07, 1.6, 6), '#a8b86a', [x, 0.8, 0], { outline: false });
   for (const y of [0.4, 1.2]) k.part(g, geo.box(len + 0.2, 0.05, 0.08), '#5a3a26', [0, y, 0.08]);
@@ -406,7 +572,16 @@ export function bambooFence(k: Kit, len = 3) {
 }
 
 /** Rocky cave arch with an opening toward +Z. */
+/** Rocky cave with a dark mouth (Blender model); grey-blue rock in snowy scenes. */
 export function cave(k: Kit) {
+  const snow = k.env.below === 'snow';
+  return propModel(k, 'cave', {
+    tint: snow ? { Rock: '#9aa3b0', RockDark: '#8a93a0' } : {},
+    fallback: () => caveShape(k),
+  });
+}
+
+function caveShape(k: Kit) {
   const g = new THREE.Group();
   const c = k.env.below === 'snow' ? '#9aa3b0' : '#7d7468';
   for (let i = 0; i < 9; i++) {
@@ -419,19 +594,30 @@ export function cave(k: Kit) {
   return g;
 }
 
+/** Windmill (Blender models): stone tower and turning lattice sails. */
 export function windmill(k: Kit) {
-  const g = new THREE.Group();
-  k.part(g, geo.cyl(0.7, 1.1, 4, 8), '#efe6d2', [0, 2, 0]);
-  k.part(g, geo.cone(1.0, 1.2, 8), '#b5553f', [0, 4.6, 0]);
-  const blades = new THREE.Group();
-  for (let i = 0; i < 4; i++) {
-    const b = new THREE.Group();
-    k.part(b, geo.box(0.08, 2.4, 0.04), WOOD, [0, 1.3, 0]);
-    k.part(b, geo.box(0.6, 1.9, 0.02), '#f4ecd8', [0.34, 1.5, 0], { outline: 0.01 });
-    b.rotation.z = (i * Math.PI) / 2;
-    blades.add(b);
-  }
-  blades.position.set(0, 3.8, 1.05);
+  const g = propModel(k, 'windmill', {
+    fallback: () => {
+      const s = new THREE.Group();
+      k.part(s, geo.cyl(0.7, 1.1, 4, 8), '#efe6d2', [0, 2, 0]);
+      k.part(s, geo.cone(1.0, 1.2, 8), '#b5553f', [0, 4.6, 0]);
+      return s;
+    },
+  });
+  const blades = propModel(k, 'windmill_sails', {
+    fallback: () => {
+      const s = new THREE.Group();
+      for (let i = 0; i < 4; i++) {
+        const b = new THREE.Group();
+        k.part(b, geo.box(0.08, 2.4, 0.04), WOOD, [0, 1.3, 0]);
+        k.part(b, geo.box(0.6, 1.9, 0.02), '#f4ecd8', [0.34, 1.5, 0], { outline: 0.01 });
+        b.rotation.z = (i * Math.PI) / 2;
+        s.add(b);
+      }
+      return s;
+    },
+  });
+  blades.position.set(0, 3.8, 1.25);
   g.add(blades);
   k.animate((t) => (blades.rotation.z = t * 0.6));
   return g;
@@ -451,7 +637,12 @@ export function haybale(k: Kit) {
 }
 
 /** Weaving loom (Tơ Hồng) with red threads. */
+/** Weaving loom with glowing red threads (Blender model). */
 export function loom(k: Kit) {
+  return propModel(k, 'loom', { glow: { Thread: 0.4 }, fallback: () => loomShape(k) });
+}
+
+function loomShape(k: Kit) {
   const g = new THREE.Group();
   for (const x of [-0.8, 0.8]) for (const z of [-0.5, 0.5]) k.part(g, geo.box(0.1, 1.6, 0.1), WOOD, [x, 0.8, z]);
   for (const z of [-0.5, 0.5]) k.part(g, geo.cyl(0.06, 0.06, 1.7, 8), DARK_WOOD, [0, 1.4, z], { rot: [0, 0, Math.PI / 2] });
@@ -477,7 +668,15 @@ export function orb(k: Kit, color: string, r = 0.6) {
   return g;
 }
 
+/** Glowing crystal cluster (Blender model) in any colour, randomly sized and turned. */
 export function crystal(k: Kit, color = '#cfe8ff') {
+  const g = propModel(k, 'crystal', { tint: { Crystal: color }, glow: { Crystal: 0.5 }, fallback: () => crystalShape(k, color) });
+  g.scale.setScalar(0.8 + k.rand() * 0.6);
+  g.rotation.y = k.rand() * Math.PI * 2;
+  return g;
+}
+
+function crystalShape(k: Kit, color: string) {
   const g = new THREE.Group();
   for (let i = 0; i < 3; i++) {
     const h = 0.5 + k.rand() * 0.9;
@@ -488,7 +687,12 @@ export function crystal(k: Kit, color = '#cfe8ff') {
   return g;
 }
 
+/** Garden sundial (Blender model). */
 export function sundial(k: Kit) {
+  return propModel(k, 'sundial', { fallback: () => sundialShape(k) });
+}
+
+function sundialShape(k: Kit) {
   const g = new THREE.Group();
   k.part(g, geo.cyl(0.5, 0.6, 0.9, 12), '#e6e0d0', [0, 0.45, 0]);
   k.part(g, geo.cyl(0.6, 0.6, 0.06, 20), '#e0b84a', [0, 0.93, 0]);
@@ -496,7 +700,12 @@ export function sundial(k: Kit) {
   return g;
 }
 
+/** Rose arch with flowers in any colour (Blender model). */
 export function gardenArch(k: Kit, flower = '#ff9ec4') {
+  return propModel(k, 'garden_arch', { tint: { Flower: flower }, fallback: () => gardenArchShape(k, flower) });
+}
+
+function gardenArchShape(k: Kit, flower: string) {
   const g = new THREE.Group();
   k.part(g, geo.torus(1.1, 0.06, Math.PI, 6, 20), '#f4f4f4', [0, 1.3, 0]);
   for (const s of [-1, 1]) k.part(g, geo.cyl(0.06, 0.06, 1.3, 6), '#f4f4f4', [1.1 * s, 0.65, 0]);
@@ -508,7 +717,12 @@ export function gardenArch(k: Kit, flower = '#ff9ec4') {
 }
 
 /** Mini Eiffel tower. */
+/** Iron lattice tower (Blender model); its beacon glows at night. */
 export function eiffel(k: Kit) {
+  return propModel(k, 'eiffel', { glow: k.night ? { Beacon: 1.5 } : {}, fallback: () => eiffelShape(k) });
+}
+
+function eiffelShape(k: Kit) {
   const g = new THREE.Group();
   const iron = '#6b5a4a';
   for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
@@ -521,7 +735,15 @@ export function eiffel(k: Kit) {
   return g;
 }
 
+/** Bistro table, two stools and a parasol (Blender model); sit on either stool. */
 export function cafeSet(k: Kit) {
+  return propModel(k, 'cafe_set', {
+    sittable: true,
+    fallback: () => withSeats(cafeSetShape(k), [[0.65, 0.475, 0, -Math.PI / 2], [-0.65, 0.475, 0, Math.PI / 2]]),
+  });
+}
+
+function cafeSetShape(k: Kit) {
   const g = new THREE.Group();
   k.part(g, geo.cyl(0.4, 0.4, 0.05, 14), '#f4f4f4', [0, 0.75, 0]);
   k.part(g, geo.cyl(0.04, 0.06, 0.75, 8), '#2d2d35', [0, 0.37, 0]);
@@ -533,9 +755,6 @@ export function cafeSet(k: Kit) {
   // Parasol
   k.part(g, geo.cyl(0.02, 0.02, 1.5, 5), '#2d2d35', [0, 1.5, 0], { outline: false });
   k.part(g, geo.cone(1.1, 0.4, 8), '#e8b0b8', [0, 2.3, 0], { outline: 0.015 });
-  // Both stools, facing the table.
-  withSeats(g, [[0.65, 0.475, 0, -Math.PI / 2], [-0.65, 0.475, 0, Math.PI / 2]]);
-  k.sittable(g);
   return g;
 }
 
@@ -572,15 +791,17 @@ export function ramenStall(k: Kit) {
 }
 
 /** Beach umbrella + towel. */
+/** Beach umbrella, towel, surfboard, bucket and spade (Blender model); sit on the towel. */
 export function beachSet(k: Kit) {
+  return propModel(k, 'beach_set', { sittable: true, fallback: () => withSeats(beachSetShape(k), [[0.9, 0.04, 0.3]]) });
+}
+
+function beachSetShape(k: Kit) {
   const g = new THREE.Group();
   k.part(g, geo.cyl(0.03, 0.03, 2, 5), '#f4f4f4', [0, 1, 0]);
   k.part(g, geo.cone(1.2, 0.45, 8), '#ff7e5a', [0, 2, 0], { outline: 0.015 });
   k.part(g, geo.box(0.8, 0.02, 1.6), '#5fb3e8', [0.9, 0.02, 0.3], { outline: false });
   k.part(g, geo.box(0.25, 1.4, 0.05), '#ffd36e', [-0.9, 0.7, 0.2], { rot: [0.15, 0, 0.1] });
-  // Sit on the beach towel.
-  withSeats(g, [[0.9, 0.04, 0.3]]);
-  k.sittable(g);
   return g;
 }
 

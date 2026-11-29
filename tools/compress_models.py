@@ -29,6 +29,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MODELS = ROOT / "public" / "models"
+PROPS = ROOT / "public" / "props"  # Blender-built props (tools/blender/build_props.py)
 RAW = ROOT / "tools" / "cache" / "models_raw"
 GLTF_TRANSFORM = ["npx", "-y", "@gltf-transform/cli@4"]
 MAX_TEXTURE = 1024
@@ -69,8 +70,23 @@ def compress(src: Path, dest: Path, lite: bool = False) -> None:
         shutil.copyfile(b, dest)
 
 
+def compress_props() -> None:
+    """Meshopt-compress the props in place. Only meshopt: prune would drop the
+    empty Seat_<n> nodes; there are no textures or animations to resample."""
+    for path in sorted(PROPS.glob("*.glb")):
+        if "EXT_meshopt_compression" in extensions(path):
+            continue
+        size0 = path.stat().st_size
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "p.glb"
+            run("meshopt", path, out)
+            shutil.copyfile(out, path)
+        print(f"  props/{path.name}: {size0 / 1e3:.0f} KB -> {path.stat().st_size / 1e3:.0f} KB")
+
+
 def main() -> int:
     redo = "--all" in sys.argv
+    compress_props()
     RAW.mkdir(parents=True, exist_ok=True)
     files = sorted(f for f in MODELS.glob("*.glb") if not f.stem.endswith(".lite"))
     if not files:

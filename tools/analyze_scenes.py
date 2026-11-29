@@ -379,9 +379,22 @@ SCENE_ENV: dict[str, dict] = {
     "vietnam-minh-tam-kien-tanh": {"island": "pavilion", "time": "sunset", "below": "mountains"},
     # Inside a wooden inn on a snowy night.
     "wuxia-last-inn-before-the-pass": {"island": "cozyroom", "time": "night", "below": "snow", "weather": "snow"},
+    # A hot-air balloon at sunrise above the valley.
+    "adventure-bear-visiting-cappadocia": {"island": "meadow", "time": "sunset", "below": "clouds"},
+    # A red desert canyon in a sandstorm.
+    "hunting-bear-through-red-sandstorm": {"island": "landmark", "variant": "bones", "below": "desert",
+                                           "ground": "#c8743e", "groundSide": "#7a3f22"},
+    # The Paris bridge on a rainy night.
+    "parfum-lingering-scent": {"time": "night", "weather": "rain"},
+    # The cowherd with his buffalo in the rain under the Milky Way.
+    "to-hong-song-ngan-nguu-lang-ver": {"weather": "rain"},
 }
 
 SCENE_CAST: dict[str, list[dict]] = {
+    "adventure-bear-visiting-cappadocia": [{"kind": "cat_white", "behavior": "sleep"}],
+    "hunting-bear-through-red-sandstorm": [],
+    # The party on deck (its YouTube title would otherwise add a dove).
+    "isekai-hero-party-air-ship-travelling": [{"kind": "fox", "behavior": "wander"}, {"kind": "capybara", "behavior": "follow"}],
     "adventure-bear-visiting-great-wall": [{"kind": "red_panda", "behavior": "sit"}],
     "adventure-bear-visiting-macchu-picchu": [{"kind": "goat", "behavior": "sleep"}],  # the alpaca, asleep
     "hunting-night-at-bamboo-bear-with-tiger": [{"kind": "tiger", "behavior": "prowl"}],
@@ -641,6 +654,7 @@ def main() -> int:
         if info and info["ground"] and island in OUTDOOR:
             colors["ground"] = hexcolor(tune_color(info["ground"], 0.36, 0.72, 0.15, 0.5))
             colors["groundSide"] = hexcolor(tune_color(info["ground"], 0.36, 0.72, 0.1, 0.4, dim=0.55))
+        colors.update({key: fix[key] for key in ("leaf", "ground", "groundSide") if key in fix})  # hand-picked colours
         out[sid] = {
             "time": time,
             "below": below,

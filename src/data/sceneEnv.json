@@ -18,6 +18,26 @@
    "variant": "gems"
   }
  },
+ "adventure-bear-visiting-cappadocia": {
+  "time": "sunset",
+  "below": "clouds",
+  "weather": "none",
+  "skyTop": "#ce887d",
+  "skyBottom": "#d9b09b",
+  "ground": "#7a543d",
+  "groundSide": "#432e22",
+  "island": "meadow",
+  "companions": [
+   {
+    "kind": "cat_white",
+    "behavior": "sleep"
+   }
+  ],
+  "game": {
+   "type": "collector",
+   "variant": "coins"
+  }
+ },
  "adventure-bear-visiting-great-wall": {
   "time": "sunset",
   "below": "clouds",
@@ -408,6 +428,24 @@
    {
     "kind": "cat_idol",
     "behavior": "wander"
+   }
+  ],
+  "game": {
+   "type": "timing",
+   "variant": "beat"
+  }
+ },
+ "bloom-cat-singer-under-light-tunnel": {
+  "time": "day",
+  "below": "snow",
+  "weather": "snow",
+  "skyTop": "#5387ac",
+  "skyBottom": "#979fcd",
+  "island": "stage",
+  "companions": [
+   {
+    "kind": "cat_idol",
+    "behavior": "perform"
    }
   ],
   "game": {
@@ -1118,6 +1156,22 @@
    "variant": "roar"
   }
  },
+ "hunting-bear-through-red-sandstorm": {
+  "time": "sunset",
+  "below": "desert",
+  "weather": "none",
+  "skyTop": "#a6623f",
+  "skyBottom": "#bd6c47",
+  "ground": "#c8743e",
+  "groundSide": "#7a3f22",
+  "island": "landmark",
+  "variant": "bones",
+  "companions": [],
+  "game": {
+   "type": "collector",
+   "variant": "coins"
+  }
+ },
  "hunting-bear-walk-in-the-dark": {
   "time": "night",
   "below": "clouds",
@@ -1674,6 +1728,24 @@
   "weather": "none",
   "skyTop": "#c1d9e1",
   "skyBottom": "#b6d4de",
+  "island": "parisbridge",
+  "companions": [
+   {
+    "kind": "doe",
+    "behavior": "wander"
+   }
+  ],
+  "game": {
+   "type": "collector",
+   "variant": "flowers"
+  }
+ },
+ "parfum-lingering-scent": {
+  "time": "night",
+  "below": "clouds",
+  "weather": "rain",
+  "skyTop": "#2d455c",
+  "skyBottom": "#33396b",
   "island": "parisbridge",
   "companions": [
    {
@@ -2723,6 +2795,54 @@
    "variant": "spools"
   }
  },
+ "to-hong-song-ngan-chuc-nu-ver": {
+  "time": "day",
+  "below": "clouds",
+  "weather": "none",
+  "skyTop": "#5361ac",
+  "skyBottom": "#6874b6",
+  "ground": "#7a6958",
+  "groundSide": "#433a30",
+  "island": "riverside",
+  "companions": [
+   {
+    "kind": "weaver",
+    "behavior": "sit"
+   },
+   {
+    "kind": "magpie",
+    "behavior": "fly"
+   }
+  ],
+  "game": {
+   "type": "collector",
+   "variant": "spools"
+  }
+ },
+ "to-hong-song-ngan-nguu-lang-ver": {
+  "time": "night",
+  "below": "clouds",
+  "weather": "rain",
+  "skyTop": "#3f2246",
+  "skyBottom": "#33396b",
+  "ground": "#6f5b49",
+  "groundSide": "#3d3228",
+  "island": "riverside",
+  "companions": [
+   {
+    "kind": "magpie",
+    "behavior": "fly"
+   },
+   {
+    "kind": "weaver",
+    "behavior": "sit"
+   }
+  ],
+  "game": {
+   "type": "collector",
+   "variant": "spools"
+  }
+ },
  "vietnam-ba-khi-ngut-troi": {
   "time": "day",
   "below": "clouds",
@@ -2932,6 +3052,30 @@
   "game": {
    "type": "timing",
    "variant": "breath"
+  }
+ },
+ "wuxia-bear-and-friends-meeting-under-rain": {
+  "time": "night",
+  "below": "clouds",
+  "weather": "rain",
+  "skyTop": "#361d3d",
+  "skyBottom": "#324e68",
+  "ground": "#6a574e",
+  "groundSide": "#3a302b",
+  "island": "pavilion",
+  "companions": [
+   {
+    "kind": "fox",
+    "behavior": "wander"
+   },
+   {
+    "kind": "capybara",
+    "behavior": "follow"
+   }
+  ],
+  "game": {
+   "type": "catcher",
+   "variant": "rain"
   }
  },
  "wuxia-bear-playing-music-on-jade-bridge-with-friends": {
